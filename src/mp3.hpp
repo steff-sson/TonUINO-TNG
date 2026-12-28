@@ -214,6 +214,9 @@ public:
 private:
   static void PrintlnSourceAction (DfMp3_PlaySources source, const __FlashStringHelper* action);
   static uint16_t lastTrackFinished;
+#ifdef MP3_RECOVER_STALLED_START
+  static unsigned long lastTrackFinishedTime;
+#endif
 };
 
 class Mp3: public DfMp3 {

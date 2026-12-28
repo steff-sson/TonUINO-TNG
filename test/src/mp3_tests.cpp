@@ -273,4 +273,38 @@ TEST_F(mp3_stall_test_fixture, pause_and_end_of_queue_stay_silent) {
   EXPECT_EQ(mp3.start_counter, 1);
   EXPECT_EQ(mp3.play_folder_counter, 1);
 }
+
+TEST_F(mp3_stall_test_fixture, track_played_again_after_previous_advances) {
+  Mp3Notify::ResetLastTrackFinished();
+  mp3.enqueueTrack(1, 1, 5);
+  wait(3000);
+  mp3.end_track();
+  wait(3000);
+  EXPECT_EQ(mp3.df_folder_track, 2);
+
+  mp3.playPrevious();
+  wait(3000);
+  EXPECT_EQ(mp3.df_folder_track, 1);
+  mp3.end_track();
+  wait(3000);
+  EXPECT_EQ(mp3.df_folder_track, 2);
+  EXPECT_EQ(mp3.getCurrentTrack(), 2);
+  EXPECT_TRUE(mp3.is_playing_folder());
+  EXPECT_EQ(mp3.start_counter, 0);
+}
+
+TEST_F(mp3_stall_test_fixture, duplicate_track_end_does_not_skip) {
+  Mp3Notify::ResetLastTrackFinished();
+  mp3.enqueueTrack(1, 1, 5);
+  wait(3000);
+  Mp3Notify::OnPlayFinished(mp3, DfMp3_PlaySources_Sd, 6050);
+  EXPECT_EQ(mp3.getCurrentTrack(), 2);
+  current_time += 50;
+  Mp3Notify::OnPlayFinished(mp3, DfMp3_PlaySources_Sd, 6050);
+  EXPECT_EQ(mp3.getCurrentTrack(), 2);
+  // the very same number much later is a real end
+  wait(3000);
+  Mp3Notify::OnPlayFinished(mp3, DfMp3_PlaySources_Sd, 6050);
+  EXPECT_EQ(mp3.getCurrentTrack(), 3);
+}
 #endif

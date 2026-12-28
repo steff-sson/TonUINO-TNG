@@ -760,6 +760,7 @@ inline constexpr unsigned long dfPlayer_timeUntilStarts = 1200;
 // recover from a DFPlayer which does not start a requested folder track (see TNG-AIO5.md)
 #define MP3_RECOVER_STALLED_START
 inline constexpr unsigned long dfPlayer_stallTimeout     =  8000; // ms of silence between two attempts (regular start on a big SD card: 5.5 s)
+inline constexpr unsigned long dfPlayer_duplicateEnd     =  1000; // ms in which a repeated "track finished" is a duplicate
 inline constexpr uint8_t       dfPlayer_stallRetries     =     9; // give up afterwards (e.g. no SD card)
 
 // ####### tonuino #####################################

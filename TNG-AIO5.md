@@ -131,6 +131,11 @@ Flash: [========= ]  97.4% (used 28924 bytes from 29696 bytes)
   der 13 s störte nicht (Start weiterhin nach 13,2 s).
 - Test auf der Box (2026-12-28): 10 Starts, 4 Hänger, alle automatisch gelöst
   (Ordner 44 nach 8,3 s, Ordner 57 nach 16,3 s).
+- Endlosschleife (2026-12-28, seriell belegt): Lief ein Titel zweimal direkt
+  hintereinander zu Ende (z. B. nach „Zurück“), galt das zweite `Track end` als
+  Duplikat. Es ging nicht weiter, und `start` spielte denselben Titel endlos neu.
+  Jetzt gilt dieselbe Nummer nur noch binnen **1 s** als Duplikat (gemessen:
+  höchstens 50 ms). Test auf der Box steht noch aus.
 - Eine Pause von 500 ms nach `Track end` verhinderte die Hänger nicht (verworfen).
 - Nur classic AiO.
 

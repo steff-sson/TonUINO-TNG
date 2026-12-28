@@ -10,6 +10,9 @@ const __FlashStringHelper* str_Space()  { return F(" ") ; }
 }
 
 uint16_t Mp3Notify::lastTrackFinished = 0;
+#ifdef MP3_RECOVER_STALLED_START
+unsigned long Mp3Notify::lastTrackFinishedTime = 0;
+#endif
 
 void Mp3Notify::OnError(DfMp3&, uint16_t errorCode) {
   // see DfMp3_Error for code meaning
@@ -26,16 +29,28 @@ void Mp3Notify::PrintlnSourceAction(DfMp3_PlaySources source, const __FlashStrin
 
 void Mp3Notify::OnPlayFinished(DfMp3&, DfMp3_PlaySources /*source*/, uint16_t track) {
   LOG(mp3_log, s_info, F("Track end: "), track);
+  // the DFPlayer reports each end twice
+#ifdef MP3_RECOVER_STALLED_START
+  // later on the same number means that the track was really played again (e.g. after "previous")
+  if (track == lastTrackFinished && millis() - lastTrackFinishedTime < dfPlayer_duplicateEnd)
+#else
   if (track == lastTrackFinished)
+#endif
     return;
   else
     lastTrackFinished = track;
+#ifdef MP3_RECOVER_STALLED_START
+  lastTrackFinishedTime = millis();
+#endif
 #ifdef DFMiniMp3_IGNORE_ONPLAYFINISHED_FOR_ADV
   if (Tonuino::getTonuino().getMp3().resetPlayingAdv())
     return;
 #endif
   delay(1);
   Tonuino::getTonuino().nextTrack(1/*tracks*/, true/*fromOnPlayFinished*/);
+#ifdef MP3_RECOVER_STALLED_START
+  lastTrackFinishedTime = millis(); // sending the play command may block for seconds with the duplicate still queued
+#endif
 }
 
 #ifndef DFPlayerUsesHardwareSerial
