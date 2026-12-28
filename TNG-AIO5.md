@@ -117,6 +117,18 @@ Flash: [========= ]  97.4% (used 28924 bytes from 29696 bytes)
 - Ohne Fallback laufen echte `Track end`-Meldungen und die Queue korrekt.
 - **Andere Targets bleiben unverändert** (Originalverhalten).
 
+### 8.1 Hängender Titelstart (`MP3_RECOVER_STALLED_START`)
+
+- Befund 2026-12-28 (serielles Log, große Karte): 44-160 und 44-161 blieben nach
+  dem Play-Befehl über 150 s stumm. Beide Befehle folgten binnen 50 ms auf
+  `Track end`. Bei 44-161 half Pause/Play. Die genaue Ursache im DFPlayer ist offen.
+- Vor einem Ordner-Titel liegen jetzt mindestens **500 ms** nach `Track end`.
+- Bleibt ein Ordner-Titel **25 s** stumm, sendet die Firmware abwechselnd `start`
+  und denselben Titel erneut (max. 4 Versuche, Log: `stall n`). Sie springt nie
+  zum nächsten Titel. Pause/Play oder ein Titelsprung setzt die Zählung zurück.
+- 25 s, weil reguläre Starts auf der großen Karte bis ca. 13 s dauerten.
+- Nur classic AiO. Auf der Box noch **nicht** verifiziert.
+
 ## 9. Verifizierte Tests
 
 - SD-Karte mit **7360 Tracks** wird nach langer Initialisierung gelesen.

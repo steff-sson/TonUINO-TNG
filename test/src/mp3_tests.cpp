@@ -179,3 +179,112 @@ TEST_F(mp3_test_fixture, enqueue_folder_tracks_and_jump) {
   EXPECT_TRUE(mp3.is_stopped());
 }
 
+
+#ifdef MP3_RECOVER_STALLED_START
+class mp3_stall_test_fixture: public mp3_test_fixture {
+public:
+  void wait(unsigned long ms) {
+    for (unsigned long t = 0; t < ms; t += 50) {
+      current_time += 50;
+      execute_cycle();
+    }
+  }
+  ~mp3_stall_test_fixture() {
+    mp3.reset_to_initial_state();
+    mp3.clearAllQueue();
+  }
+};
+
+TEST_F(mp3_stall_test_fixture, slow_start_is_not_disturbed) {
+  mp3.ignore_play_folder = true;
+  mp3.enqueueTrack(1, 1, 5);
+  wait(dfPlayer_stallTimeout - 1000);
+  EXPECT_EQ(mp3.start_counter, 0);
+  EXPECT_EQ(mp3.play_folder_counter, 1);
+}
+
+TEST_F(mp3_stall_test_fixture, folder_track_waits_after_track_end) {
+  mp3.enqueueTrack(1, 1, 5);
+  wait(1000);
+  mp3.end_track();
+  const unsigned long before = current_time;
+  execute_cycle();
+  EXPECT_EQ(mp3.play_folder_counter, 2);
+  EXPECT_EQ(current_time - before, dfPlayer_trackEndSettle);
+
+  // no additional delay if the player was idle long enough
+  wait(1000);
+  const unsigned long before_next = current_time;
+  mp3.playNext(1, false);
+  EXPECT_EQ(mp3.play_folder_counter, 3);
+  EXPECT_EQ(current_time, before_next);
+}
+
+TEST_F(mp3_stall_test_fixture, start_revives_same_track) {
+  mp3.enqueueTrack(1, 1, 5);
+  wait(1000);
+  EXPECT_TRUE(mp3.is_playing_folder());
+
+  mp3.ignore_play_folder = true;
+  mp3.end_track();
+  wait(dfPlayer_stallTimeout - 1000);
+  EXPECT_FALSE(mp3.is_playing_folder());
+  EXPECT_EQ(mp3.start_counter, 0);
+
+  wait(2000);
+  EXPECT_TRUE(mp3.is_playing_folder());
+  EXPECT_EQ(mp3.start_counter, 1);
+  EXPECT_EQ(mp3.play_folder_counter, 2);
+  EXPECT_EQ(mp3.df_folder_track, 2);
+  EXPECT_EQ(mp3.getCurrentTrack(), 2);
+}
+
+TEST_F(mp3_stall_test_fixture, track_is_requested_again_if_start_does_not_help) {
+  mp3.ignore_play_folder = true;
+  mp3.ignore_start = true;
+  mp3.enqueueTrack(1, 3, 5);
+  wait(dfPlayer_stallTimeout + 1000);
+  EXPECT_EQ(mp3.start_counter, 1);
+  EXPECT_EQ(mp3.play_folder_counter, 1);
+
+  mp3.ignore_play_folder = false;
+  wait(dfPlayer_stallTimeout + 1000);
+  EXPECT_TRUE(mp3.is_playing_folder());
+  EXPECT_EQ(mp3.play_folder_counter, 2);
+  EXPECT_EQ(mp3.df_folder_track, 3);
+  EXPECT_EQ(mp3.getCurrentTrack(), 3);
+}
+
+TEST_F(mp3_stall_test_fixture, gives_up_and_next_track_rearms) {
+  mp3.ignore_play_folder = true;
+  mp3.ignore_start = true;
+  mp3.enqueueTrack(1, 1, 5);
+  wait(10 * dfPlayer_stallTimeout);
+  EXPECT_EQ(mp3.start_counter + mp3.play_folder_counter, 1 + dfPlayer_stallRetries);
+  EXPECT_EQ(mp3.getCurrentTrack(), 1);
+
+  mp3.ignore_start = false;
+  mp3.playNext(1, false);
+  wait(dfPlayer_stallTimeout + 1000);
+  EXPECT_TRUE(mp3.is_playing_folder());
+  EXPECT_EQ(mp3.df_folder_track, 2);
+}
+
+TEST_F(mp3_stall_test_fixture, pause_and_end_of_queue_stay_silent) {
+  mp3.enqueueTrack(1, 1, 1);
+  wait(1000);
+  mp3.pause();
+  wait(3 * dfPlayer_stallTimeout);
+  EXPECT_FALSE(mp3.is_playing_folder());
+  EXPECT_EQ(mp3.start_counter, 0);
+
+  mp3.start();
+  wait(1000);
+  EXPECT_TRUE(mp3.is_playing_folder());
+  mp3.end_track();
+  wait(3 * dfPlayer_stallTimeout);
+  EXPECT_TRUE(mp3.is_stopped());
+  EXPECT_EQ(mp3.start_counter, 1);
+  EXPECT_EQ(mp3.play_folder_counter, 1);
+}
+#endif

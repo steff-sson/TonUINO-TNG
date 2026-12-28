@@ -190,8 +190,9 @@ public:
     // folder and track numbers are zero padded
     void playFolderTrack(uint8_t folder, uint8_t track)
     {
+      ++play_folder_counter;
       df_stopped = false;
-      called_start = true;
+      called_start = !ignore_play_folder;
       df_folder = folder;
       df_folder_track = track;
       df_mp3_track = 0;
@@ -224,7 +225,8 @@ public:
     bool called_start = false;
     void start()
     {
-      called_start = true;
+      ++start_counter;
+      called_start = !ignore_start;
     }
 
     bool called_pause = false;
@@ -260,6 +262,10 @@ public:
     }
 
     // test functions
+    bool ignore_play_folder = false; // simulate a stalled DFPlayer
+    bool ignore_start = false;
+    int  play_folder_counter = 0;
+    int  start_counter = 0;
     bool called_end_track = false;
     void end_track() {
       called_end_track = true;
@@ -310,6 +316,10 @@ public:
       called_start = false;
       called_pause = false;
       called_stop = false;
+      ignore_play_folder = false;
+      ignore_start = false;
+      play_folder_counter = 0;
+      start_counter = 0;
     }
 
 };

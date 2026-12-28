@@ -286,6 +286,7 @@ public:
 
 private:
   friend class tonuino_fixture;
+  friend class Mp3Notify;
 
   void logVolume();
   void sendVolume(uint8_t v);
@@ -334,6 +335,11 @@ private:
   play_type            playing{play_none};
   Timer                startTrackTimer{};
   Timer                missingOnPlayFinishedTimer{};
+#ifdef MP3_RECOVER_STALLED_START
+  Timer                stallTimer{};
+  uint8_t              stallCount{};
+  unsigned long        trackEndTime{};
+#endif
   bool                 isPause{};
 #ifdef DFMiniMp3_IGNORE_ONPLAYFINISHED_FOR_ADV
   bool                 advPlaying{false};
