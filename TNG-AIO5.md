@@ -119,15 +119,18 @@ Flash: [========= ]  97.4% (used 28924 bytes from 29696 bytes)
 
 ### 8.1 Hängender Titelstart (`MP3_RECOVER_STALLED_START`)
 
-- Befund 2026-12-28 (serielles Log, große Karte): 44-160 und 44-161 blieben nach
-  dem Play-Befehl über 150 s stumm. Beide Befehle folgten binnen 50 ms auf
-  `Track end`. Bei 44-161 half Pause/Play. Die genaue Ursache im DFPlayer ist offen.
-- Vor einem Ordner-Titel liegen jetzt mindestens **500 ms** nach `Track end`.
-- Bleibt ein Ordner-Titel **25 s** stumm, sendet die Firmware abwechselnd `start`
-  und denselben Titel erneut (max. 4 Versuche, Log: `stall n`). Sie springt nie
-  zum nächsten Titel. Pause/Play oder ein Titelsprung setzt die Zählung zurück.
-- 25 s, weil reguläre Starts auf der großen Karte bis ca. 13 s dauerten.
-- Nur classic AiO. Auf der Box noch **nicht** verifiziert.
+- Befund 2026-12-28 (serielles Log, große Karte): Ordner-Titel bleiben nach dem
+  Play-Befehl oft stumm (44-160/-161 über 150 s). Ein `start` löste das in drei
+  von drei Fällen nach 0,2 s (161 per Pause/Play, 162 und 163 durch die Firmware
+  nach 25 s). Danach liefen die Titel vollständig. Ursache im DFPlayer offen.
+- Bleibt ein Ordner-Titel **8 s** stumm, sendet die Firmware `start` und
+  wiederholt das alle 8 s; jeder dritte Versuch fordert denselben Titel neu an
+  (max. 9 Versuche, Log: `stall n`). Sie springt nie zum nächsten Titel.
+  Pause/Play oder ein Titelsprung setzt die Zählung zurück.
+- Reguläre Starts: Ordner 44 ca. 5,5 s, Ordner 57 ca. 13 s. Ob ein `start`
+  während der 13 s stört, ist **noch zu testen**.
+- Eine Pause von 500 ms nach `Track end` verhinderte die Hänger nicht (verworfen).
+- Nur classic AiO.
 
 ## 9. Verifizierte Tests
 

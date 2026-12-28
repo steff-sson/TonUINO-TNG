@@ -203,23 +203,6 @@ TEST_F(mp3_stall_test_fixture, slow_start_is_not_disturbed) {
   EXPECT_EQ(mp3.play_folder_counter, 1);
 }
 
-TEST_F(mp3_stall_test_fixture, folder_track_waits_after_track_end) {
-  mp3.enqueueTrack(1, 1, 5);
-  wait(1000);
-  mp3.end_track();
-  const unsigned long before = current_time;
-  execute_cycle();
-  EXPECT_EQ(mp3.play_folder_counter, 2);
-  EXPECT_EQ(current_time - before, dfPlayer_trackEndSettle);
-
-  // no additional delay if the player was idle long enough
-  wait(1000);
-  const unsigned long before_next = current_time;
-  mp3.playNext(1, false);
-  EXPECT_EQ(mp3.play_folder_counter, 3);
-  EXPECT_EQ(current_time, before_next);
-}
-
 TEST_F(mp3_stall_test_fixture, start_revives_same_track) {
   mp3.enqueueTrack(1, 1, 5);
   wait(1000);
@@ -246,6 +229,9 @@ TEST_F(mp3_stall_test_fixture, track_is_requested_again_if_start_does_not_help) 
   wait(dfPlayer_stallTimeout + 1000);
   EXPECT_EQ(mp3.start_counter, 1);
   EXPECT_EQ(mp3.play_folder_counter, 1);
+  wait(dfPlayer_stallTimeout);
+  EXPECT_EQ(mp3.start_counter, 2);
+  EXPECT_EQ(mp3.play_folder_counter, 1);
 
   mp3.ignore_play_folder = false;
   wait(dfPlayer_stallTimeout + 1000);
@@ -259,7 +245,7 @@ TEST_F(mp3_stall_test_fixture, gives_up_and_next_track_rearms) {
   mp3.ignore_play_folder = true;
   mp3.ignore_start = true;
   mp3.enqueueTrack(1, 1, 5);
-  wait(10 * dfPlayer_stallTimeout);
+  wait(2 * dfPlayer_stallRetries * dfPlayer_stallTimeout);
   EXPECT_EQ(mp3.start_counter + mp3.play_folder_counter, 1 + dfPlayer_stallRetries);
   EXPECT_EQ(mp3.getCurrentTrack(), 1);
 

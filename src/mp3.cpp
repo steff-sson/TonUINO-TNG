@@ -34,9 +34,6 @@ void Mp3Notify::OnPlayFinished(DfMp3&, DfMp3_PlaySources /*source*/, uint16_t tr
   if (Tonuino::getTonuino().getMp3().resetPlayingAdv())
     return;
 #endif
-#ifdef MP3_RECOVER_STALLED_START
-  Tonuino::getTonuino().getMp3().trackEndTime = millis();
-#endif
   delay(1);
   Tonuino::getTonuino().nextTrack(1/*tracks*/, true/*fromOnPlayFinished*/);
 }
@@ -281,12 +278,6 @@ void Mp3::playCurrent() {
   else { // play folder track
     uint8_t t = q.get(current_track);
     if (t != 0) {
-#ifdef MP3_RECOVER_STALLED_START
-      // the DFPlayer may swallow a play command sent right after "track finished"
-      const unsigned long sinceTrackEnd = millis() - trackEndTime;
-      if (sinceTrackEnd < dfPlayer_trackEndSettle)
-        delay(dfPlayer_trackEndSettle - sinceTrackEnd);
-#endif
       LOG(mp3_log, s_info, F("play "), current_folder, F("-"), t);
       Base::playFolderTrack(current_folder, t);
       isPause = false;
@@ -507,14 +498,14 @@ void Mp3::loop() {
 #endif
 
 #ifdef MP3_RECOVER_STALLED_START
-  // Folder track requested but the DFPlayer stays silent: alternately send
-  // "start" and request the same track again. Never advances to another track.
+  // Folder track requested but the DFPlayer stays silent: send "start", every
+  // third time request the same track again. Never advances to another track.
   if (playing == play_folder && not isPause && not isPlaying()) {
     if (not stallTimer.isActive())
       stallTimer.start(dfPlayer_stallTimeout);
     else if (stallCount < dfPlayer_stallRetries && stallTimer.isExpired()) {
       LOG(mp3_log, s_info, F("stall "), stallCount);
-      if (stallCount++ & 1)
+      if (++stallCount % 3 == 0)
         Base::playFolderTrack(current_folder, q.get(current_track));
       else
         Base::start();
