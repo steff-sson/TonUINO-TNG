@@ -127,8 +127,10 @@ Flash: [========= ]  97.4% (used 28924 bytes from 29696 bytes)
   wiederholt das alle 8 s; jeder dritte Versuch fordert denselben Titel neu an
   (max. 9 Versuche, Log: `stall n`). Sie springt nie zum nächsten Titel.
   Pause/Play oder ein Titelsprung setzt die Zählung zurück.
-- Reguläre Starts: Ordner 44 ca. 5,5 s, Ordner 57 ca. 13 s. Ob ein `start`
-  während der 13 s stört, ist **noch zu testen**.
+- Reguläre Starts: Ordner 44 ca. 5,5 s, Ordner 57 ca. 13 s. Ein `start` während
+  der 13 s störte nicht (Start weiterhin nach 13,2 s).
+- Test auf der Box (2026-12-28): 10 Starts, 4 Hänger, alle automatisch gelöst
+  (Ordner 44 nach 8,3 s, Ordner 57 nach 16,3 s).
 - Eine Pause von 500 ms nach `Track end` verhinderte die Hänger nicht (verworfen).
 - Nur classic AiO.
 
