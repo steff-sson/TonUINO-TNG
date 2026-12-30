@@ -1020,7 +1020,15 @@ template<class P> void StartPlay<P>::entry() {
 }
 
 template<class P> void StartPlay<P>::react(command_e const &cmd_e) {
+#ifdef MP3_RECOVER_STALLED_START
+  // shutdown must be possible even if the DFPlayer never starts
+  if (commands.getCommand(cmd_e.cmd_raw, state_for_command::play) == command::track) {
+    checkForShortcutAndShutdown(command::shutdown);
+    return;
+  }
+#else
   commands.getCommand(cmd_e.cmd_raw, state_for_command::play);
+#endif
   if (timer.isActive()) {
     if (timer.isExpired()) {
       LOG(state_log, s_debug, str_StartPlay(), str_to(), str_Play());

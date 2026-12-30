@@ -277,6 +277,10 @@ void Mp3::enqueueMp3FolderTrack(mp3Tracks track, bool playAfter) {
 
 void Mp3::playCurrent() {
   LOG(mp3_log, s_debug, F("play current"));
+#ifdef MP3_RECOVER_STALLED_START
+  stallTimer.stop();
+  stallCount = 0;
+#endif
   if (current_folder == 0) { // maybe play mp3 track
     if (mp3_track != 0) {
       LOG(mp3_log, s_info, F("play mp3 "), mp3_track);
@@ -298,10 +302,6 @@ void Mp3::playCurrent() {
       isPause = false;
       startTrackTimer.start(dfPlayer_timeUntilStarts);
       playing = play_folder;
-#ifdef MP3_RECOVER_STALLED_START
-      stallTimer.stop();
-      stallCount = 0;
-#endif
     }
   }
 }
@@ -515,9 +515,14 @@ void Mp3::loop() {
 #ifdef MP3_RECOVER_STALLED_START
   // Folder track requested but the DFPlayer stays silent: send "start", every
   // third time request the same track again. Never advances to another track.
-  if (playing == play_folder && not isPause && not isPlaying()) {
+  // Silent mp3 track (system sound): skip it, otherwise e.g. StartPlay waits forever.
+  if (playing != play_none && not isPause && not isPlaying()) {
     if (not stallTimer.isActive())
       stallTimer.start(dfPlayer_stallTimeout);
+    else if (playing == play_mp3) {
+      if (stallTimer.isExpired())
+        playNext(1/*tracks*/, true/*fromOnPlayFinished*/);
+    }
     else if (stallCount < dfPlayer_stallRetries && stallTimer.isExpired()) {
       LOG(mp3_log, s_info, F("stall "), stallCount);
       if (++stallCount % 3 == 0)
