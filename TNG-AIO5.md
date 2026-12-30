@@ -140,7 +140,9 @@ Flash: [========= ]  97.4% (used 28924 bytes from 29696 bytes)
 - Bleibt ein **Systemton** 8 s stumm, wird er übersprungen (nächster wartender
   Ton oder Warteschlange leer). Vorher wartete `StartPlay` endlos und ignorierte
   alle Tasten (2026-12-30: SD-Karte nicht lesbar, `DfPl Err: 1`, `track_count: 0`).
-- Langer Play-Druck schaltet auch in `StartPlay` aus.
+  Auf der Box ohne SD-Karte bestätigt: nach 8 s weiter, danach ließ sie sich
+  normal ausschalten.
+- Langer Play-Druck schaltet auch in `StartPlay` aus (nur per Unit-Test geprüft).
 - Nur classic AiO.
 
 ### 8.2 „Zurück“ (`MP3_PREVIOUS_RESTARTS_TRACK`, nur classic AiO)
@@ -149,7 +151,8 @@ Flash: [========= ]  97.4% (used 28924 bytes from 29696 bytes)
   (auch beim Laden) kommt der vorherige. Zweimal kurz drücken = vorheriger.
 - 10 zurück und der erste Titel verhalten sich wie bisher.
 - Die 3 s laufen während einer Pause weiter.
-- Auf der Box noch **nicht** verifiziert.
+- Auf der Box bestätigt (2026-12-30): nach 9,1 s und 5,4 s von vorn, nach 2,6 s
+  der vorherige.
 
 ### 8.3 SD-Karte: kurze Dateinamen
 
