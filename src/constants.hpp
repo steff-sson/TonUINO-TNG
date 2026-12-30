@@ -763,6 +763,10 @@ inline constexpr unsigned long dfPlayer_stallTimeout     =  8000; // ms of silen
 inline constexpr unsigned long dfPlayer_duplicateEnd     =  1000; // ms in which a repeated "track finished" is a duplicate
 inline constexpr uint8_t       dfPlayer_stallRetries     =     9; // give up afterwards (e.g. no SD card)
 
+// "previous" restarts the current track if it is audible for a longer time
+#define MP3_PREVIOUS_RESTARTS_TRACK
+inline constexpr unsigned long dfPlayer_previousRestart  =  3000; // ms
+
 // ####### tonuino #####################################
 
 inline constexpr uint8_t       shutdownPin      = 7;

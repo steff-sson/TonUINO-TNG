@@ -1356,3 +1356,35 @@ TEST_F(tonuino_test_fixture, hoerbuch_rnd_test_resume) {
   EXPECT_EQ(getMp3().df_folder_track, number_of_tracks_to_play + 1);
 }
 
+
+#ifdef MP3_RECOVER_STALLED_START
+// =================== DFPlayer does not play any system sound (e.g. SD card not readable)
+TEST_F(tonuino_test_fixture, start_play_recovers_from_silent_pling) {
+  folderSettings card = { 5, pmode_t::album, 0, 0 };
+  goto_idle();
+  getMp3().ignore_play_mp3 = true;
+  getMp3().enqueueMp3FolderTrack(mp3Tracks::t_262_pling);
+  execute_cycle();
+  card_in(card, 99);
+  EXPECT_TRUE(SM_tonuino::is_in_state<StartPlay<Play>>());
+  execute_cycle_for_ms(dfPlayer_stallTimeout + 3000);
+  getMp3().ignore_play_mp3 = false;
+  EXPECT_TRUE(SM_tonuino::is_in_state<Play>());
+  EXPECT_TRUE(getMp3().is_playing_folder());
+  EXPECT_EQ(getMp3().df_folder, card.folder);
+}
+
+TEST_F(tonuino_test_fixture, shutdown_in_start_play) {
+  folderSettings card = { 5, pmode_t::album, 0, 0 };
+  goto_idle();
+  getMp3().ignore_play_mp3 = true;
+  getMp3().enqueueMp3FolderTrack(mp3Tracks::t_262_pling);
+  execute_cycle();
+  card_in(card, 99);
+  EXPECT_TRUE(SM_tonuino::is_in_state<StartPlay<Play>>());
+  getMp3().called_sleep = false;
+  button_for_raw_command(commandRaw::pauseLong);
+  EXPECT_TRUE(getMp3().called_sleep);
+  getMp3().ignore_play_mp3 = false;
+}
+#endif

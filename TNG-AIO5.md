@@ -137,7 +137,26 @@ Flash: [========= ]  97.4% (used 28924 bytes from 29696 bytes)
   Jetzt gilt dieselbe Nummer nur noch binnen **1 s** als Duplikat (gemessen:
   höchstens 50 ms). Auf der Box bestätigt: 184, „Zurück“, 184, dann 185.
 - Eine Pause von 500 ms nach `Track end` verhinderte die Hänger nicht (verworfen).
+- Bleibt ein **Systemton** 8 s stumm, wird er übersprungen (nächster wartender
+  Ton oder Warteschlange leer). Vorher wartete `StartPlay` endlos und ignorierte
+  alle Tasten (2026-12-30: SD-Karte nicht lesbar, `DfPl Err: 1`, `track_count: 0`).
+- Langer Play-Druck schaltet auch in `StartPlay` aus.
 - Nur classic AiO.
+
+### 8.2 „Zurück“ (`MP3_PREVIOUS_RESTARTS_TRACK`, nur classic AiO)
+
+- Ist der Titel länger als **3 s** hörbar, beginnt „Zurück“ ihn von vorn. Sonst
+  (auch beim Laden) kommt der vorherige. Zweimal kurz drücken = vorheriger.
+- 10 zurück und der erste Titel verhalten sich wie bisher.
+- Die 3 s laufen während einer Pause weiter.
+- Auf der Box noch **nicht** verifiziert.
+
+### 8.3 SD-Karte: kurze Dateinamen
+
+- 5183 Dateien mit langen Namen: `track_count: 0`, dauerhaft `DfPl Err: 1`, auf
+  zwei Karten. Dieselben Dateien als `001.mp3` … laufen. Ursache im DFPlayer offen.
+- Titelstart mit kurzen Namen rund 40–50 % schneller (Ordner 44: 3,4 → 1,8 s).
+- `advert` und `mp3` zuerst auf die Karte kopieren.
 
 ## 9. Verifizierte Tests
 

@@ -302,6 +302,10 @@ void Mp3::playCurrent() {
       isPause = false;
       startTrackTimer.start(dfPlayer_timeUntilStarts);
       playing = play_folder;
+#ifdef MP3_PREVIOUS_RESTARTS_TRACK
+      trackState = track_requested;
+      previousTimer.start(dfPlayer_previousRestart);
+#endif
     }
   }
 }
@@ -331,6 +335,10 @@ void Mp3::playPrevious(uint8_t tracks) {
   if (playing == play_folder) {
 #ifdef HPJACKDETECT
     tempSpkOn = 0;
+#endif
+#ifdef MP3_PREVIOUS_RESTARTS_TRACK
+    if (tracks == 1 && trackState == track_audible && previousTimer.isExpired())
+      tracks = 0;
 #endif
     int current_track_tmp = static_cast<int>(current_track) - tracks;
     current_track = endless ? (current_track_tmp%q.size()+q.size()) % q.size() : max(current_track_tmp, 0);
@@ -534,6 +542,18 @@ void Mp3::loop() {
   else {
     stallTimer.stop();
     stallCount = 0;
+  }
+#endif
+
+#ifdef MP3_PREVIOUS_RESTARTS_TRACK
+  // The busy pin still belongs to the old track shortly after a request, so wait for the gap.
+  if (playing == play_folder && not isPause && trackState != track_audible) {
+    if (not isPlaying()) {
+      trackState = track_silent;
+      previousTimer.start(dfPlayer_previousRestart);
+    }
+    else if (trackState == track_silent || startTrackTimer.isExpired())
+      trackState = track_audible;
   }
 #endif
 

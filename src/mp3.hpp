@@ -341,6 +341,15 @@ private:
   Timer                stallTimer{};
   uint8_t              stallCount{};
 #endif
+#ifdef MP3_PREVIOUS_RESTARTS_TRACK
+  enum track_state: uint8_t {
+    track_requested,
+    track_silent,
+    track_audible,
+  };
+  track_state          trackState{track_requested};
+  Timer                previousTimer{};
+#endif
   bool                 isPause{};
 #ifdef DFMiniMp3_IGNORE_ONPLAYFINISHED_FOR_ADV
   bool                 advPlaying{false};

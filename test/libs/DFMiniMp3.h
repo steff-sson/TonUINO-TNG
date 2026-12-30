@@ -179,7 +179,7 @@ public:
     void playMp3FolderTrack(uint16_t track)
     {
       df_stopped = false;
-      called_start = true;
+      called_start = !ignore_play_mp3;
       df_mp3_track = track;
       df_folder = 0;
       df_folder_track = 0;
@@ -263,6 +263,7 @@ public:
 
     // test functions
     bool ignore_play_folder = false; // simulate a stalled DFPlayer
+    bool ignore_play_mp3 = false;
     bool ignore_start = false;
     int  play_folder_counter = 0;
     int  start_counter = 0;
@@ -317,6 +318,7 @@ public:
       called_pause = false;
       called_stop = false;
       ignore_play_folder = false;
+      ignore_play_mp3 = false;
       ignore_start = false;
       play_folder_counter = 0;
       start_counter = 0;
